@@ -1,0 +1,5 @@
+[
+  {"id":"İstanbul","relevant":["metro"],"retrieved":["bus","metro"]},
+  {"id":"東京","relevant":["地下鉄"],"retrieved":["地下鉄"]},
+  {"id":"القاهرة","relevant":["أ","ب"],"retrieved":["أ"]}
+]

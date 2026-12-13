@@ -1,0 +1,42 @@
+name: RAG Regression Check
+description: Compare ranked search results in any language and fail when nDCG, recall or MRR drops.
+branding:
+  icon: bar-chart-2
+  color: blue
+inputs:
+  baseline:
+    description: Path to baseline JSON
+    required: true
+  candidate:
+    description: Path to candidate JSON
+    required: true
+  k:
+    description: Number of ranked documents to score
+    default: '10'
+  max-drop:
+    description: Largest permitted absolute decrease per metric
+    default: '0'
+outputs:
+  regressed:
+    description: True if any score fell beyond tolerance
+    value: ${{ steps.compare.outputs.regressed }}
+  ndcg-delta:
+    description: Candidate minus baseline nDCG
+    value: ${{ steps.compare.outputs.ndcg-delta }}
+  recall-delta:
+    description: Candidate minus baseline recall
+    value: ${{ steps.compare.outputs.recall-delta }}
+  mrr-delta:
+    description: Candidate minus baseline MRR
+    value: ${{ steps.compare.outputs.mrr-delta }}
+runs:
+  using: composite
+  steps:
+    - id: compare
+      shell: bash
+      env:
+        BASELINE: ${{ inputs.baseline }}
+        CANDIDATE: ${{ inputs.candidate }}
+        CUTOFF: ${{ inputs.k }}
+        LIMIT: ${{ inputs.max-drop }}
+      run: python3 -I "$GITHUB_ACTION_PATH/check.py"
