@@ -106,6 +106,10 @@ file from the proposed search code in a step before the check. Use the same
 query set, corpus and document IDs for both runs. If you split documents into
 chunks, map them back to stable document IDs and keep the first occurrence.
 
+The [offline Elasticsearch example](examples/elasticsearch/README.md) exports
+saved document or chunk hits with a separate relevance list, using only the
+Python standard library.
+
 ## Input format
 
 Each UTF-8 JSON file holds a nonempty array. For example:

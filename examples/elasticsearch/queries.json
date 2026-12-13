@@ -1,0 +1,5 @@
+[
+  {"id": "query-a", "relevant": ["document-a", "document-b"]},
+  {"id": "query-empty", "relevant": ["document-missing"]},
+  {"id": "query-unicode", "relevant": ["文書-一"]}
+]
