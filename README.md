@@ -12,6 +12,7 @@ Python standard library. It needs no API key, model or network call to score.
 
 | Try a change | What you can see |
 |---|---|
+| [Elasticsearch](https://github.com/RizgarOzan/rag-regression-check/tree/main/examples/elasticsearch) | Turn saved hits into ranked document IDs. Try a repeated chunk and an empty result without a running cluster. |
 | [SQLite FTS5](https://github.com/RizgarOzan/rag-regression-check/tree/main/examples/sqlite) · [CI runs](https://github.com/RizgarOzan/rag-regression-check/actions/workflows/sqlite.yml) | Boost title matches in a small help centre. The refund policy moves ahead of a shipping article. |
 | [One-file demo](#try-it) | Push one hit below the cutoff and watch the check fail. |
 | [Turkish BM25](#check-a-real-search-change) | Remove stemming across 58 queries and measure the loss in recall. |
@@ -147,10 +148,11 @@ Invalid input fails the step before it reports scores.
 or adapt the [SQLite exporter](examples/sqlite/export.py) for a different engine.
 You can reproduce a report locally with the [Python example](examples/sqlite).
 
-Run `python3 -m unittest -v` from the checkout. Here are two ways to contribute.
+For a small first contribution, see how [rishav-raj-genx added Elasticsearch support](https://github.com/RizgarOzan/rag-regression-check/pull/3)
+with saved responses and five tests. For a change to the report itself,
+[help identify queries that got worse even when the average stayed flat](https://github.com/RizgarOzan/rag-regression-check/issues/2).
 
-- [Convert Elasticsearch hits into ranked IDs](https://github.com/RizgarOzan/rag-regression-check/issues/1) with a small offline fixture.
-- [Find individual regressions that averages hide](https://github.com/RizgarOzan/rag-regression-check/issues/2) without printing query text.
+Run `python3 -m unittest -v` from the checkout before submitting a change.
 
 For other search engines, send a small export example.
 Include the engine version, a synthetic query and the expected ranking.
