@@ -14,7 +14,42 @@ Python standard library. It needs no API key, model or network call to score.
 
 [Marketplace](https://github.com/marketplace/actions/rag-regression-check) · [See a passing run](https://github.com/RizgarOzan/rag-regression-check/actions/runs/49139527747)
 
-Save [baseline.json](https://github.com/RizgarOzan/rag-regression-check/blob/v1.0.0/examples/baseline.json) and [candidate.json](https://github.com/RizgarOzan/rag-regression-check/blob/v1.0.0/examples/candidate.json) under `examples/` in your repository.
+**Try one file in your own repository.** Copy [try.yml](https://github.com/RizgarOzan/rag-regression-check/blob/main/.github/workflows/try.yml)
+to `.github/workflows/try.yml` on your default branch. Open **Actions → Try retrieval scoring → Run workflow**.
+The workflow creates its own inputs. It needs no checkout or credentials.
+Leave the box clear for a passing run, then select **simulate_drop** to move
+one relevant document to third place. At a cutoff of two, nDCG falls from
+0.748 to 0.667 and the check fails.
+
+## Check a real search change
+
+In [Turkish RAG Eval](https://github.com/RizgarOzan/turkish-rag-eval/actions/runs/49148177210),
+I use this action to check a BM25 implementation on 58 labelled questions.
+The [exporter](https://github.com/RizgarOzan/turkish-rag-eval/blob/8c4ee24/docs/export_rankings.py)
+keeps the first five distinct articles in each ranking. The
+[workflow](https://github.com/RizgarOzan/turkish-rag-eval/blob/8c4ee24/.github/workflows/article-retrieval.yml)
+checks those results against a saved baseline whenever the retrieval code changes.
+
+| Tokenization | Correct article in top 5 | nDCG@5 | MRR@5 |
+|---|---:|---:|---:|
+| First five characters of each token | 55/58 | 0.8645 | 0.8368 |
+| Whole tokens | 50/58 | 0.7409 | 0.6997 |
+
+To reproduce this comparison from a checkout of
+[the benchmark](https://github.com/RizgarOzan/turkish-rag-eval/tree/8c4ee24),
+install it with `python -m pip install -e .` and run the commands below from
+its root. Both runs use the same questions and corpus. The article check
+measures whether the right document turns up, even if the returned passage
+doesn't contain the answer.
+
+```bash
+python docs/export_rankings.py > baseline.json
+python -c "import json; from docs.export_rankings import rankings; print(json.dumps(rankings(None)))" > candidate.json
+```
+
+## Add the check to a pull request
+
+To test the wiring first, save [baseline.json](https://github.com/RizgarOzan/rag-regression-check/blob/v1.0.0/examples/baseline.json) and [candidate.json](https://github.com/RizgarOzan/rag-regression-check/blob/v1.0.0/examples/candidate.json) under `examples/` in your repository.
 Put this workflow in `.github/workflows/retrieval.yml` and run it from Actions.
 
 ```yaml
@@ -38,7 +73,7 @@ jobs:
           max-drop: '0.01'
 ```
 
-The job summary shows the difference across three queries.
+The job summary for the example files shows the difference across three queries.
 
 | Metric | Baseline | Candidate | Change |
 |---|---:|---:|---:|
@@ -85,8 +120,12 @@ Invalid input fails the step before it reports scores.
 
 ## Contribute
 
-Run `python3 -m unittest -v` from the checkout. A useful first contribution
-is a small, reproducible export example for a search engine you use.
+Run `python3 -m unittest -v` from the checkout. Here are two ways to contribute.
+
+- [Convert Elasticsearch hits into ranked IDs](https://github.com/RizgarOzan/rag-regression-check/issues/1) with a small offline fixture.
+- [Find individual regressions that averages hide](https://github.com/RizgarOzan/rag-regression-check/issues/2) without printing query text.
+
+For other search engines, send a small export example.
 Include the engine version, a synthetic query and the expected ranking.
 Keep private search logs out of issues and pull requests.
 

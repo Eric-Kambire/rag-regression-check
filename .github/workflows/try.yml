@@ -1,0 +1,40 @@
+name: Try retrieval scoring
+on:
+  workflow_dispatch:
+    inputs:
+      simulate_drop:
+        description: Move a relevant document below the cutoff to see a failed check
+        type: boolean
+        default: false
+permissions: {}
+jobs:
+  example:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Create two small search runs
+        env:
+          SIMULATE_DROP: ${{ inputs.simulate_drop }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          rows = [
+              {"id": "İstanbul", "relevant": ["metro"], "retrieved": ["bus", "metro"]},
+              {"id": "東京", "relevant": ["地下鉄"], "retrieved": ["地下鉄"]},
+              {"id": "القاهرة", "relevant": ["أ", "ب"], "retrieved": ["أ"]},
+          ]
+          Path("baseline.json").write_text(json.dumps(rows))
+          rows[0]["retrieved"] = ["metro", "bus"]
+          rows[2]["retrieved"] = ["ب", "أ"]
+          if os.environ["SIMULATE_DROP"] == "true":
+              rows[1]["retrieved"] = ["a", "b", "地下鉄"]
+          Path("candidate.json").write_text(json.dumps(rows))
+          PY
+      - uses: RizgarOzan/rag-regression-check@392494a4a8810b02a701da0d6212240d8d4ee7e5 # v1.0.0
+        with:
+          baseline: baseline.json
+          candidate: candidate.json
+          k: 2
+          max-drop: '0.01'
