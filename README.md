@@ -12,7 +12,9 @@ Python standard library. It needs no API key, model or network call to score.
 
 ## Try it
 
-Save the two [example files](examples) under `examples/` in your repository.
+[Marketplace](https://github.com/marketplace/actions/rag-regression-check) · [See a passing run](https://github.com/RizgarOzan/rag-regression-check/actions/runs/49139527747)
+
+Save [baseline.json](https://github.com/RizgarOzan/rag-regression-check/blob/v1.0.0/examples/baseline.json) and [candidate.json](https://github.com/RizgarOzan/rag-regression-check/blob/v1.0.0/examples/candidate.json) under `examples/` in your repository.
 Put this workflow in `.github/workflows/retrieval.yml` and run it from Actions.
 
 ```yaml
@@ -89,4 +91,4 @@ Include the engine version, a synthetic query and the expected ranking.
 Keep private search logs out of issues and pull requests.
 
 Tested on Ubuntu. The composite action needs Bash and Python 3.10+.
-[MIT license](LICENSE).
+[MIT license](https://github.com/RizgarOzan/rag-regression-check/blob/v1.0.0/LICENSE).
