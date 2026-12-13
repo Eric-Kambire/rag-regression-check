@@ -1,0 +1,24 @@
+name: Reproduce a scoring or setup problem
+description: Share a small failing example without uploading production data.
+title: "Check fails when "
+body:
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the action version, cutoff, tolerance and the relevant error or metric.
+    validations:
+      required: true
+  - type: textarea
+    id: fixture
+    attributes:
+      label: Smallest example
+      description: Use invented document IDs. Leave out private queries, logs, credentials and client data.
+      placeholder: |
+        baseline = [{"id":"q","relevant":["a"],"retrieved":["a","b"]}]
+        candidate = [{"id":"q","relevant":["a"],"retrieved":["b","a"]}]
+  - type: input
+    id: environment
+    attributes:
+      label: Search engine and runner
+      placeholder: SQLite FTS5 on ubuntu-latest

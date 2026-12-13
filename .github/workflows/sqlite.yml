@@ -1,0 +1,36 @@
+name: SQLite search example
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'examples/sqlite/**'
+      - '.github/workflows/sqlite.yml'
+      - 'action.yml'
+      - 'check.py'
+  pull_request:
+    paths:
+      - 'examples/sqlite/**'
+      - '.github/workflows/sqlite.yml'
+      - 'action.yml'
+      - 'check.py'
+permissions:
+  contents: read
+jobs:
+  title-weight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Run both searches against the same SQLite index
+        run: python3 examples/sqlite/export.py "$RUNNER_TEMP/rankings"
+      - uses: ./
+        id: score
+        with:
+          baseline: ${{ runner.temp }}/rankings/baseline.json
+          candidate: ${{ runner.temp }}/rankings/candidate.json
+          k: 1
+      - name: Check that both title matches moved into first place
+        env:
+          RECALL_DELTA: ${{ steps.score.outputs.recall-delta }}
+        run: test "$RECALL_DELTA" = 0.666666666667

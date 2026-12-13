@@ -10,6 +10,25 @@ Bring results from any retriever. The action compares IDs, so it works across
 languages without tokenizing text. It runs locally on the runner with the
 Python standard library. It needs no API key, model or network call to score.
 
+| Try a change | What you can see |
+|---|---|
+| [SQLite FTS5](https://github.com/RizgarOzan/rag-regression-check/tree/main/examples/sqlite) · [CI runs](https://github.com/RizgarOzan/rag-regression-check/actions/workflows/sqlite.yml) | Boost title matches in a small help centre. The refund policy moves ahead of a shipping article. |
+| [One-file demo](#try-it) | Push one hit below the cutoff and watch the check fail. |
+| [Turkish BM25](#check-a-real-search-change) | Remove stemming across 58 queries and measure the loss in recall. |
+
+<details>
+<summary>Preview the job summary for the failing demo</summary>
+
+| Metric | Baseline | Candidate | Change |
+|---|---:|---:|---:|
+| ndcg@2 | 0.748026 | 0.666667 | -0.081359 |
+| recall@2 | 0.833333 | 0.666667 | -0.166667 |
+| mrr@2 | 0.833333 | 0.666667 | -0.166667 |
+
+The allowed drop is 0.01. All three metrics cross it, so the step fails.
+
+</details>
+
 ## Try it
 
 [Marketplace](https://github.com/marketplace/actions/rag-regression-check) · [See a passing run](https://github.com/RizgarOzan/rag-regression-check/actions/runs/49139527747)
@@ -119,6 +138,10 @@ absolute loss on each metric. The check compares unrounded scores with a
 Invalid input fails the step before it reports scores.
 
 ## Contribute
+
+[Report a problem with a minimal example](https://github.com/RizgarOzan/rag-regression-check/issues/new?template=reproduce.yml)
+or adapt the [SQLite exporter](examples/sqlite/export.py) for a different engine.
+You can reproduce a report locally with the [Python example](examples/sqlite).
 
 Run `python3 -m unittest -v` from the checkout. Here are two ways to contribute.
 
