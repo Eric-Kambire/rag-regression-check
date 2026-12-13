@@ -1,0 +1,14 @@
+{
+  "query-a": {
+    "hits": {
+      "hits": [
+        {"_id": "chunk-b-2", "_source": {"document_id": "document-b"}},
+        {"_id": "chunk-a-1", "_source": {"document_id": "document-a"}},
+        {"_id": "chunk-b-1", "_source": {"document_id": "document-b"}},
+        {"_id": "document-c"}
+      ]
+    }
+  },
+  "query-empty": {"hits": {"hits": []}},
+  "query-unicode": {"hits": {"hits": [{"_id": "文書-一"}]}}
+}
