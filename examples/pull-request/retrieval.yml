@@ -1,0 +1,36 @@
+name: Search quality
+on:
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: search-quality-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Load the reference from the PR base
+        shell: bash
+        run: |
+          ref=HEAD
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            ref=HEAD^1
+          fi
+          git show "$ref:eval/baseline.json" > "$RUNNER_TEMP/baseline.json"
+      - name: Rank the same queries with the proposed code
+        shell: bash
+        run: python3 eval/export.py > "$RUNNER_TEMP/candidate.json"
+      - uses: RizgarOzan/rag-regression-check@392494a4a8810b02a701da0d6212240d8d4ee7e5 # v1.0.0
+        id: retrieval
+        with:
+          baseline: ${{ runner.temp }}/baseline.json
+          candidate: ${{ runner.temp }}/candidate.json
+          k: 5
+          max-drop: '0.01'

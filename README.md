@@ -12,6 +12,7 @@ Python standard library. It needs no API key, model or network call to score.
 
 | Try a change | What you can see |
 |---|---|
+| [Use it on every PR](https://github.com/RizgarOzan/rag-regression-check/tree/main/examples/pull-request) | Generate fresh results and compare them with the baseline from the PR base. |
 | [Elasticsearch](https://github.com/RizgarOzan/rag-regression-check/tree/main/examples/elasticsearch) | Turn saved hits into ranked document IDs. Try a repeated chunk and an empty result without a running cluster. |
 | [SQLite FTS5](https://github.com/RizgarOzan/rag-regression-check/tree/main/examples/sqlite) · [CI runs](https://github.com/RizgarOzan/rag-regression-check/actions/workflows/sqlite.yml) | Boost title matches in a small help centre. The refund policy moves ahead of a shipping article. |
 | [One-file demo](#try-it) | Push one hit below the cutoff and watch the check fail. |
@@ -47,8 +48,11 @@ In [Turkish RAG Eval](https://github.com/RizgarOzan/turkish-rag-eval/actions/run
 I use this action to check a BM25 implementation on 58 labelled questions.
 The [exporter](https://github.com/RizgarOzan/turkish-rag-eval/blob/8c4ee24/docs/export_rankings.py)
 keeps the first five distinct articles in each ranking. The
-[workflow](https://github.com/RizgarOzan/turkish-rag-eval/blob/8c4ee24/.github/workflows/article-retrieval.yml)
-checks those results against a saved baseline whenever the retrieval code changes.
+[workflow](https://github.com/RizgarOzan/turkish-rag-eval/blob/f7bee16/.github/workflows/article-retrieval.yml)
+runs both revisions against the same data when retrieval code changes.
+[Push runs](https://github.com/RizgarOzan/turkish-rag-eval/actions/runs/49151225018)
+use the previous code. [Manual runs](https://github.com/RizgarOzan/turkish-rag-eval/actions/runs/49151227842)
+use a saved reference.
 
 | Tokenization | Correct article in top 5 | nDCG@5 | MRR@5 |
 |---|---:|---:|---:|
@@ -69,43 +73,25 @@ python -c "import json; from docs.export_rankings import rankings; print(json.du
 
 ## Add the check to a pull request
 
-To test the wiring first, save [baseline.json](https://github.com/RizgarOzan/rag-regression-check/blob/v1.0.0/examples/baseline.json) and [candidate.json](https://github.com/RizgarOzan/rag-regression-check/blob/v1.0.0/examples/candidate.json) under `examples/` in your repository.
-Put this workflow in `.github/workflows/retrieval.yml` and run it from Actions.
+[Copy the workflow](https://github.com/RizgarOzan/rag-regression-check/blob/main/examples/pull-request/retrieval.yml)
+and follow the [setup guide](https://github.com/RizgarOzan/rag-regression-check/tree/main/examples/pull-request).
+It expects a reference file on your default branch and an exporter that runs
+your current search code. If you already produce both files, add this step
+after the export in your existing job:
 
 ```yaml
-name: Check retrieval
-on: [pull_request, workflow_dispatch]
-permissions:
-  contents: read
-jobs:
-  retrieval:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: RizgarOzan/rag-regression-check@v1
-        id: retrieval
-        with:
-          baseline: examples/baseline.json
-          candidate: examples/candidate.json
-          k: 2
-          max-drop: '0.01'
+- uses: RizgarOzan/rag-regression-check@v1
+  id: retrieval
+  with:
+    baseline: baseline.json
+    candidate: candidate.json
+    k: 5
+    max-drop: '0.01'
 ```
 
-The job summary for the example files shows the difference across three queries.
-
-| Metric | Baseline | Candidate | Change |
-|---|---:|---:|---:|
-| nDCG@2 | 0.748026 | 1.000000 | +0.251974 |
-| Recall@2 | 0.833333 | 1.000000 | +0.166667 |
-| MRR@2 | 0.833333 | 1.000000 | +0.166667 |
-
-Swap the paths to see the check fail. The examples test the integration.
-For real pull requests, keep a reviewed baseline and generate the candidate
-file from the proposed search code in a step before the check. Use the same
-query set, corpus and document IDs for both runs. If you split documents into
-chunks, map them back to stable document IDs and keep the first occurrence.
+Keep the corpus, query set and relevance labels fixed across both runs.
+If you split documents into chunks, map them back to stable document IDs
+and keep the first occurrence.
 
 The [offline Elasticsearch example](examples/elasticsearch/README.md) exports
 saved document or chunk hits with a separate relevance list, using only the
@@ -143,6 +129,10 @@ absolute loss on each metric. The check compares unrounded scores with a
 Invalid input fails the step before it reports scores.
 
 ## Contribute
+
+[Find an open first issue](https://github.com/RizgarOzan/rag-regression-check/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22).
+Each task includes a test case. Check for an existing pull request before
+starting so two people don't spend time on the same fix.
 
 [Report a problem with a minimal example](https://github.com/RizgarOzan/rag-regression-check/issues/new?template=reproduce.yml)
 or adapt the [SQLite exporter](examples/sqlite/export.py) for a different engine.
